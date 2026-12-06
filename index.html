@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Faraid</title>
+<meta name="description" content="Kira pembahagian harta pusaka (faraid) mengikut mazhab Syafie, termasuk aul, radd dan munasakhat.">
+<meta name="theme-color" content="#0b4d3f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/reem-kufi-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/reem-kufi-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE everyday tool for a serious family matter: calm, exact, respectful
+   IDEA a Sijil Faraid ledger: the estate as one bar cut into true shares
+   PICTURE the live share strip and ledger table, drawn large beside the inputs
+   COLOUR white ground, emerald field at top, lapis support, gold accent for aul and notes
+   TYPE Reem Kufi (kufic-inspired) for titles + Plus Jakarta Sans for text
+   LAYOUT laptop: inputs left, sticky result right; phone: title, result, inputs, slim summary bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#13201b,#e8efea);--mute:light-dark(#53615b,#9db0a7);--panel:light-dark(#f2f6f3,#151f1c);--line:light-dark(#d3ddd7,#2a3a34);--em:light-dark(#0b5d4b,#3fb894);--emf:#0b4d3f;--gold:light-dark(#9a6a12,#e2b45a);--lap:light-dark(#1f4e8c,#86aee6);--red:light-dark(#a3302a,#ef8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi","Plus Jakarta Sans",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--emf);color:#f4f1e6;position:relative;overflow:hidden}
+.top .in{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,48px) max(5vw,16px);position:relative;z-index:1}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+.top p{margin:10px 0 0;max-width:60ch;color:#d6e6dd}
+.top svg{position:absolute;inset:0 0 0 auto;width:min(48%,520px);height:100%;opacity:.22}
+</style>
+<header class="top">
+  <svg aria-hidden="true" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 240 160">
+    <defs><pattern id="star" width="40" height="40" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#e2b45a" stroke-width="1.2"><rect x="10" y="10" width="20" height="20"/><rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4"/><path d="M0 0L10 10M40 0L30 10M0 40L10 30M40 40L30 30"/></g>
+    </pattern></defs>
+    <rect width="240" height="160" fill="url(#star)"/>
+  </svg>
+  <div class="in">
+    <h1>Kalkulator Faraid</h1>
+    <p>Pembahagian harta pusaka mengikut mazhab Syafie. Setiap waris ditunjukkan bersama bahagian, nilai dan sebabnya.</p>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px;max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 72px;align-items:start}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.pn h2{font-size:22px;margin-bottom:12px}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+.seg2 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg2 button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:var(--bg)}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.opt button{text-align:left;padding:10px 14px;display:block}
+.opt b{display:block;font-size:15px}
+.opt span{display:block;font-weight:400;font-size:13px;line-height:1.45;margin-top:3px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.presets button:hover{border-color:var(--em)}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.money label{display:block;font-size:14px;font-weight:600}
+.money input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;margin-top:4px}
+.ledger{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.ledger div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.ledger .tot{font-weight:800;font-size:16px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.warn{color:var(--red);font-size:13px}
+.grp{font-family:"Reem Kufi",sans-serif;font-size:17px;margin:16px 0 8px}
+.cnts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 5px 5px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cnt.on{background:color-mix(in srgb,var(--em) 12%,var(--bg));border-color:color-mix(in srgb,var(--em) 55%,var(--line))}
+.cnt span{font-size:14px;line-height:1.3}
+.cnt .ctl{display:flex;align-items:center;gap:2px;flex:none}
+.cnt button{width:44px;height:44px;border:0;border-radius:8px;background:transparent;font-size:22px;cursor:pointer;color:var(--em)}
+.cnt button:hover{background:color-mix(in srgb,var(--em) 14%,transparent)}
+.cnt button:disabled{color:var(--line);cursor:default;background:transparent}
+.cnt output{width:26px;text-align:center;font-weight:800}
+details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--lap)}
+.reset{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;margin-top:14px}
+.cnt small{display:block;font-size:13px;color:var(--gold);font-weight:600}
+.addrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.addrow label,.dg label{display:block;font-size:14px;font-weight:600}
+.addrow select,.dg select,.dg input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;margin-top:4px}
+.addrow button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--em);color:var(--bg);font-weight:700;cursor:pointer}
+.dead{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px 12px;margin-top:10px}
+.dh{display:flex;align-items:center;gap:8px}
+.dh b{flex:1;font-size:16px}
+.x{width:44px;height:44px;border:0;background:transparent;font-size:24px;color:var(--red);cursor:pointer;border-radius:8px;flex:none}
+.x:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.subw{margin-top:6px}
+.subw summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--lap)}
+@media(max-width:520px){.addrow,.dg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="main">
+<section id="inputs">
+  <div class="pn">
+    <h2>Kes</h2>
+    <div class="lbl">Contoh kes</div>
+    <div class="presets" id="presets"></div>
+    <p class="small" id="presetNote"></p>
+    <div class="lbl">Si mati</div>
+    <div class="seg2" id="sex">
+      <button type="button" id="sexM" data-v="m">Lelaki</button>
+      <button type="button" id="sexF" data-v="f">Perempuan</button>
+    </div>
+    <div class="lbl">Jika ada baki tetapi tiada asabah</div>
+    <div class="seg2 opt" id="res">
+      <button type="button" id="resB" data-v="baitulmal"><b>Baitulmal (amalan Malaysia)</b><span>Baki diserahkan kepada Baitulmal di bawah Majlis Agama Islam Negeri, mengikut pendapat asal mazhab Syafie.</span></button>
+      <button type="button" id="resR" data-v="radd"><b>Radd kepada waris</b><span>Radd bermaksud baki dipulangkan kepada waris fardhu mengikut nisbah bahagian mereka, kecuali suami atau isteri. Contoh: isteri 1/8 dan seorang anak perempuan 1/2; baki 3/8 diberi semula kepada anak perempuan.</span></button>
+    </div>
+  </div>
+
+  <div class="pn">
+    <h2>Harta</h2>
+    <div class="money">
+      <label for="m_kasar">Harta kasar (RM)<input id="m_kasar" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label for="m_sep">Harta sepencarian (RM)<input id="m_sep" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label for="m_jen">Kos pengurusan jenazah (RM)<input id="m_jen" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label for="m_hut">Hutang termasuk zakat, haji, nazar (RM)<input id="m_hut" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label for="m_was">Wasiat kepada bukan waris (RM)<input id="m_was" type="number" min="0" step="any" inputmode="decimal"></label>
+    </div>
+    <div class="ledger" id="ledger"></div>
+  </div>
+
+  <div class="pn">
+    <h2>Waris yang masih hidup</h2>
+    <div id="heirs"></div>
+    <button type="button" class="reset" id="clear">Kosongkan semua waris</button>
+  </div>
+
+  <div class="pn">
+    <h2>Waris yang telah meninggal dunia</h2>
+    <p class="small" style="margin:0 0 12px">Waris yang meninggal sebelum si mati tidak mewarisi. Waris yang meninggal selepas si mati, tetapi sebelum harta dibahagi, tetap mewarisi; bahagiannya kemudian dibahagi kepada warisnya sendiri (munasakhat).</p>
+    <div class="addrow">
+      <label for="d_k">Waris<select id="d_k"></select></label>
+      <label for="d_w">Meninggal<select id="d_w"><option value="b">Sebelum si mati</option><option value="a">Selepas si mati</option></select></label>
+      <button type="button" id="d_add">Tambah</button>
+    </div>
+    <div id="deadList"></div>
+  </div>
+</section>
+
+<style>
+#hasil{position:sticky;top:16px}
+.res{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 0 var(--line)}
+.res h2{font-size:clamp(26px,3.4vw,36px)}
+.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(30px,4.4vw,44px);color:var(--em);font-weight:700;line-height:1.05;margin:4px 0 2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:8px 0 16px}
+.meta b{color:var(--ink)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);font-weight:700;font-size:13px}
+.strip{display:flex;height:84px;border-radius:12px;overflow:hidden;gap:2px;background:var(--line)}
+.sg{display:flex;flex-direction:column;justify-content:flex-end;padding:8px 9px;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap;transition:flex-grow .45s ease}
+.sg b{font-size:15px}
+.tw{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+.who{display:flex;gap:8px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:3px;flex:none;margin-top:5px}
+.why{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
+.sub{font-family:"Reem Kufi",sans-serif;font-size:18px;margin:20px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.notes{margin:0;padding-left:18px;font-size:14px}
+.notes li{margin:4px 0}
+.flag{padding:16px;border-radius:12px;background:color-mix(in srgb,var(--gold) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line))}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.acts button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--em);color:var(--bg);font-weight:700;cursor:pointer}
+.why.dd{color:var(--gold);font-weight:600}
+.mcase{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.mcase h4{margin:0 0 2px;font-size:17px}
+.mcase .small{margin-top:0}
+tr.sum td{border-top:2px solid var(--ink)}
+.disc{font-size:13px;color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:900px){#hasil{position:static;order:-1}}
+@media(max-width:600px){.res{padding:14px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td:first-child{text-align:left}.stack td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px}.strip{height:64px}}
+</style>
+<section id="hasil" aria-live="polite">
+  <div class="res" id="out"></div>
+</section>
+</main>
+
+<style>
+.foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+.foot a{color:var(--lap)}
+</style>
+<footer class="foot"><a href="dasar-privasi.html">Dasar privasi</a> · Kalkulator Faraid versi 1.0</footer>
+
+<style>
+.bar{display:none}
+@media(max-width:900px){.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--emf);color:#f4f1e6;font-size:14px;transform:translateY(0);transition:transform .25s}.bar.hide{transform:translateY(110%)}.bar button{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:#f4f1e6;color:#0b4d3f;font-weight:700}body{padding-bottom:64px}}
+</style>
+<div class="bar hide" id="bar"><span id="barTxt"></span><button type="button" id="barBtn">Keputusan ↑</button></div>
+
+<script>
+{
+const HEIRS=[
+ {k:'suami',l:'Suami',g:'Pasangan',max:1,sex:'f'},
+ {k:'isteri',l:'Isteri',g:'Pasangan',max:4,sex:'m'},
+ {k:'bapa',l:'Bapa',g:'Ibu bapa, datuk dan nenek',max:1},
+ {k:'ibu',l:'Ibu',g:'Ibu bapa, datuk dan nenek',max:1},
+ {k:'datuk',l:'Datuk (bapa kepada bapa)',g:'Ibu bapa, datuk dan nenek',max:1},
+ {k:'nenekb',l:'Nenek sebelah bapa',g:'Ibu bapa, datuk dan nenek',max:1},
+ {k:'neneki',l:'Nenek sebelah ibu',g:'Ibu bapa, datuk dan nenek',max:1},
+ {k:'al',l:'Anak lelaki',g:'Anak dan cucu'},
+ {k:'ap',l:'Anak perempuan',g:'Anak dan cucu'},
+ {k:'cl',l:'Cucu lelaki (dari anak lelaki)',g:'Anak dan cucu'},
+ {k:'cp',l:'Cucu perempuan (dari anak lelaki)',g:'Anak dan cucu'},
+ {k:'sl',l:'Saudara lelaki seibu sebapa',g:'Adik-beradik'},
+ {k:'sp',l:'Saudara perempuan seibu sebapa',g:'Adik-beradik'},
+ {k:'slb',l:'Saudara lelaki sebapa',g:'Adik-beradik'},
+ {k:'spb',l:'Saudara perempuan sebapa',g:'Adik-beradik'},
+ {k:'ssi',l:'Saudara seibu (lelaki atau perempuan)',g:'Adik-beradik'},
+ {k:'asl',l:'Anak saudara lelaki (anak saudara lelaki seibu sebapa)',g:'Asabah lain',more:1},
+ {k:'aslb',l:'Anak saudara lelaki (anak saudara lelaki sebapa)',g:'Asabah lain',more:1},
+ {k:'bs',l:'Bapa saudara seibu sebapa (adik-beradik bapa)',g:'Asabah lain',more:1},
+ {k:'bsb',l:'Bapa saudara sebapa',g:'Asabah lain',more:1},
+ {k:'sep',l:'Sepupu lelaki (anak bapa saudara seibu sebapa)',g:'Asabah lain',more:1},
+ {k:'sepb',l:'Sepupu lelaki (anak bapa saudara sebapa)',g:'Asabah lain',more:1}
+];
+const LBL=Object.fromEntries(HEIRS.map(h=>[h.k,h.l]));LBL.bm='Baitulmal';
+const COLORS=['#0b6e57','#1f4e8c','#b07b18','#8c2f4b','#2a8585','#5b4a9e','#6d7a1f','#a3502a','#37617a','#7a3e6d'];
+
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const add=(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d);
+const sub=(a,b)=>fr(a.n*b.d-b.n*a.d,a.d*b.d);
+const mul=(a,b)=>fr(a.n*b.n,a.d*b.d);
+const dv=(a,b)=>fr(a.n*b.d,a.d*b.n);
+const ZERO=fr(0),ONE=fr(1);
+const fs=f=>f.n===0?'0':f.d===1?String(f.n):f.n+'/'+f.d;
+
+function solve(h,male,mode){
+ const c=k=>h[k]||0;
+ const S=c('al'),D=c('ap'),SS=c('cl'),SD=c('cp'),F=c('bapa'),M=c('ibu'),GF=c('datuk'),GB=c('nenekb'),GI=c('neneki');
+ const FB=c('sl'),FS=c('sp'),CB=c('slb'),CS=c('spb'),MS=c('ssi');
+ const HU=male?0:c('suami'),WI=male?c('isteri'):0;
+ const son=S+SS>0,desc=S+D+SS+SD>0,sib=FB+FS+CB+CS+MS;
+ const rows=[],blk=[],notes=[];
+ const B=(k,by)=>{if(c(k))blk.push({k,by})};
+ const P=(k,n,sh,why,kind='f')=>{const r={k,n,sh,sh0:sh,why,kind};rows.push(r);return r};
+ if(GF&&!F&&!son&&FB+FS+CB+CS>0)return{flag:true};
+
+ const ssOK=SS>0&&!S;if(S)B('cl','anak lelaki');
+ const sdOK=SD>0&&!S&&!(D>=2&&!SS);
+ if(S)B('cp','anak lelaki');else if(D>=2&&!SS)B('cp','dua anak perempuan atau lebih');
+ const gfOK=GF>0&&!F;if(F)B('datuk','bapa');
+ const gbOK=GB>0&&!F&&!M;if(M||F)B('nenekb',M?'ibu':'bapa');
+ const giOK=GI>0&&!M;if(M)B('neneki','ibu');
+ const msBy=desc?'anak atau cucu si mati':F?'bapa':gfOK?'datuk':'';
+ const msOK=MS>0&&!msBy;if(msBy)B('ssi',msBy);
+ const fullBy=son?(S?'anak lelaki':'cucu lelaki'):F?'bapa':'';
+ const fbOK=FB>0&&!fullBy,fsOK=FS>0&&!fullBy;if(fullBy){B('sl',fullBy);B('sp',fullBy)}
+ const dau=D+SD>0;
+ const fsMG=fsOK&&!FB&&dau;
+ const conBy=fullBy||(FB?'saudara lelaki seibu sebapa':fsMG?'saudara perempuan seibu sebapa (asabah bersama anak perempuan)':'');
+ const cbOK=CB>0&&!conBy;if(conBy)B('slb',conBy);
+ const csBy=conBy||(!CB&&FS>=2?'dua saudara perempuan seibu sebapa atau lebih':'');
+ const csOK=CS>0&&!csBy;if(csBy)B('spb',csBy);
+ const csMG=csOK&&!CB&&!FS&&dau;
+ let top=S?'anak lelaki':ssOK?'cucu lelaki':F?'bapa':gfOK?'datuk':fbOK?'saudara lelaki seibu sebapa':fsMG?'saudara perempuan seibu sebapa':cbOK?'saudara lelaki sebapa':csMG?'saudara perempuan sebapa':'';
+ let farTop=null;
+ for(const k of ['asl','aslb','bs','bsb','sep','sepb']){if(!c(k))continue;if(top)B(k,top);else{farTop=k;top=LBL[k].toLowerCase()}}
+
+ const ada=desc?' kerana si mati ada anak atau cucu':' kerana si mati tiada anak atau cucu';
+ if(HU)P('suami',1,desc?fr(1,4):fr(1,2),(desc?'1/4':'1/2')+ada);
+ if(WI)P('isteri',WI,desc?fr(1,8):fr(1,4),(desc?'1/8':'1/4')+(WI>1?` dikongsi sama rata oleh ${WI} isteri`:'')+ada);
+ if(D&&!S)P('ap',D,D===1?fr(1,2):fr(2,3),D===1?'1/2 kerana seorang dan tiada anak lelaki':'2/3 dikongsi sama rata kerana dua orang atau lebih dan tiada anak lelaki');
+ if(sdOK&&!SS){if(!D)P('cp',SD,SD===1?fr(1,2):fr(2,3),SD===1?'1/2 kerana seorang, tiada anak dan tiada cucu lelaki':'2/3 dikongsi kerana dua orang atau lebih, tiada anak');
+  else P('cp',SD,fr(1,6),'1/6 (takmilah), melengkapkan 2/3 bersama seorang anak perempuan')}
+ const fa=F?'bapa':gfOK?'datuk':null;
+ if(fa){if(son)P(fa,1,fr(1,6),'1/6 kerana ada anak atau cucu lelaki');
+  else if(desc)P(fa,1,fr(1,6),'1/6 ditambah baki (asabah) kerana ada anak atau cucu perempuan sahaja','fa');
+  else P(fa,1,ZERO,'Asabah: mengambil semua baki kerana tiada anak atau cucu','a')}
+ if(M){const sp=HU?fr(1,2):WI?fr(1,4):null;
+  if(desc)P('ibu',1,fr(1,6),'1/6 kerana si mati ada anak atau cucu');
+  else if(sib>=2)P('ibu',1,fr(1,6),'1/6 kerana si mati ada dua atau lebih adik-beradik');
+  else if(F&&sp)P('ibu',1,mul(fr(1,3),sub(ONE,sp)),'1/3 daripada baki selepas bahagian '+(HU?'suami':'isteri')+' (kes Umariyyatain)');
+  else P('ibu',1,fr(1,3),'1/3 kerana tiada anak atau cucu dan kurang daripada dua adik-beradik')}
+ const gn=(gbOK?1:0)+(giOK?1:0);
+ if(gbOK)P('nenekb',1,fr(1,6*gn),gn>1?'1/6 dikongsi dengan nenek sebelah ibu':'1/6 kerana tiada ibu');
+ if(giOK)P('neneki',1,fr(1,6*gn),gn>1?'1/6 dikongsi dengan nenek sebelah bapa':'1/6 kerana tiada ibu');
+ if(msOK)P('ssi',MS,MS===1?fr(1,6):fr(1,3),MS===1?'1/6 kerana seorang, tiada anak, cucu, bapa atau datuk':'1/3 dikongsi sama rata (lelaki dan perempuan sama) kerana dua orang atau lebih');
+ if(fsOK&&!FB&&!fsMG)P('sp',FS,FS===1?fr(1,2):fr(2,3),FS===1?'1/2 kerana seorang dan tiada saudara lelaki seibu sebapa':'2/3 dikongsi kerana dua orang atau lebih');
+ if(csOK&&!CB&&!csMG){if(!FS)P('spb',CS,CS===1?fr(1,2):fr(2,3),CS===1?'1/2 kerana seorang dan tiada saudara seibu sebapa':'2/3 dikongsi kerana dua orang atau lebih');
+  else P('spb',CS,fr(1,6),'1/6 (takmilah), melengkapkan 2/3 bersama seorang saudara perempuan seibu sebapa')}
+
+ const fardh=rows.filter(r=>r.kind!=='a');
+ let total=fardh.reduce((s,r)=>add(s,r.sh),ZERO);
+ let asal=fardh.reduce((a,r)=>lcm(a,r.sh.d),1),aul=null;
+ if(total.n>total.d){const to=total.n*(asal/total.d);aul={from:asal,to};asal=to;
+  for(const r of fardh)r.sh=dv(r.sh,total);
+  notes.push(`Aul: jumlah bahagian fardhu melebihi harta, jadi asal masalah dinaikkan daripada ${aul.from} kepada ${aul.to}. Setiap bahagian dikurangkan secara berkadar.`);total=ONE}
+ const R=sub(ONE,total);
+
+ const asb=[];
+ if(S){asb.push(['al',S,2]);if(D)asb.push(['ap',D,1])}
+ else if(ssOK){asb.push(['cl',SS,2]);if(sdOK)asb.push(['cp',SD,1])}
+ else if(fa)asb.push([fa,1,1,1]);
+ else if(fbOK){asb.push(['sl',FB,2]);if(fsOK)asb.push(['sp',FS,1])}
+ else if(fsMG)asb.push(['sp',FS,1]);
+ else if(cbOK){asb.push(['slb',CB,2]);if(csOK)asb.push(['spb',CS,1])}
+ else if(csMG)asb.push(['spb',CS,1]);
+ else if(farTop)asb.push([farTop,c(farTop),1]);
+
+ if(fbOK&&!aul&&R.n===0&&msOK&&MS>=2&&HU&&(M||gbOK||giOK)){
+  const tot=MS+FB+FS,third=fr(1,3),ms=rows.find(r=>r.k==='ssi');
+  ms.sh=mul(third,fr(MS,tot));ms.why='Berkongsi 1/3 sama rata dengan saudara seibu sebapa (Musytarakah)';
+  P('sl',FB,mul(third,fr(FB,tot)),'Berkongsi 1/3 bersama saudara seibu, sama rata seorang satu bahagian (Musytarakah)','m');
+  if(FS)P('sp',FS,mul(third,fr(FS,tot)),'Berkongsi 1/3 bersama saudara seibu, sama rata seorang satu bahagian (Musytarakah)','m');
+  notes.push('Musytarakah: saudara seibu sebapa tidak mendapat baki sebagai asabah, jadi dalam mazhab Syafie mereka berkongsi 1/3 bersama saudara seibu.');
+  asb.length=0}
+
+ if(asb.length){const units=asb.reduce((s,a)=>s+a[1]*a[2],0);
+  for(const [k,n,u,ex] of asb){const part=mul(R,fr(n*u,units));
+   if(ex){const r=rows.find(x=>x.k===k);r.sh=add(r.sh,part)}
+   else{let why=asb.length>1?'Asabah bersama: baki dibahagi 2:1, lelaki dua bahagian dan perempuan satu bahagian':(k==='sp'&&fsMG)||(k==='spb'&&csMG)?'Asabah bersama anak perempuan (ma\'al-ghair): mengambil baki':'Asabah: mengambil semua baki';P(k,n,part,why,'a')}}
+  if(R.n===0)notes.push('Tiada baki untuk waris asabah kerana harta habis dibahagi kepada waris fardhu.')}
+ else if(R.n>0){
+  const bm=why=>rows.push({k:'bm',n:1,sh:R,sh0:R,why,kind:'b'});
+  if(!rows.length)bm('Tiada waris yang layak, jadi seluruh harta diserahkan kepada Baitulmal');
+  else if(mode==='radd'){const el=rows.filter(r=>r.k!=='suami'&&r.k!=='isteri'&&r.sh.n>0);
+   if(el.length){const t=el.reduce((s,r)=>add(s,r.sh),ZERO);for(const r of el){r.sh=add(r.sh,mul(R,dv(r.sh,t)));r.why+=', ditambah radd'}
+    notes.push('Radd: baki dipulangkan kepada waris fardhu selain suami atau isteri, mengikut nisbah bahagian mereka.')}
+   else bm('Radd tidak diberi kepada suami atau isteri, jadi baki diserahkan kepada Baitulmal')}
+  else bm('Baki tanpa waris asabah diserahkan kepada Baitulmal (amalan mazhab Syafie di Malaysia)')}
+
+ const hasF=rows.some(r=>r.kind==='f'||r.kind==='fa');
+ if(!hasF)asal=1;
+ let k=1;for(const r of rows)if(r.sh.n)k=lcm(k,mul(r.sh,fr(asal,r.n)).d);
+ const N=asal*k;
+ return{rows,blk,notes,aul,asal:hasF?asal:N,N}}
+
+const MALE_T=new Set(['suami','bapa','datuk','al','cl','sl','slb','asl','aslb','bs','bsb','sep','sepb','ssi']);
+const PRESETS=[
+ {t:'Keluarga',note:'Contoh: lelaki meninggal dunia, meninggalkan isteri, ibu, bapa, seorang anak lelaki dan seorang anak perempuan.',male:true,m:{kasar:240000},h:{isteri:1,ibu:1,bapa:1,al:1,ap:1}},
+ {t:'Aul',note:'Contoh aul: perempuan meninggal dunia, meninggalkan suami dan dua saudara perempuan seibu sebapa.',male:false,m:{kasar:140000},h:{suami:1,sp:2}},
+ {t:'Umariyyatain',note:'Contoh Umariyyatain: perempuan meninggal dunia, meninggalkan suami, ibu dan bapa.',male:false,m:{kasar:120000},h:{suami:1,ibu:1,bapa:1}},
+ {t:'Baitulmal',note:'Contoh baki ke Baitulmal: lelaki meninggal dunia, meninggalkan isteri dan seorang anak perempuan.',male:true,m:{kasar:160000},h:{isteri:1,ap:1}},
+ {t:'Musytarakah',note:'Contoh Musytarakah: perempuan meninggal dunia, meninggalkan suami, ibu, dua saudara seibu dan seorang saudara lelaki seibu sebapa.',male:false,m:{kasar:180000},h:{suami:1,ibu:1,ssi:2,sl:1}},
+ {t:'Munasakhat',note:'Contoh munasakhat: lelaki meninggal dunia, meninggalkan isteri, dua anak lelaki dan seorang anak perempuan; bapanya meninggal lebih dahulu. Anak lelaki bernama Ahmad meninggal sebelum harta dibahagi, meninggalkan ibu, seorang saudara lelaki dan seorang saudara perempuan.',male:true,m:{kasar:240000},h:{isteri:1,al:1,ap:1},dead:[{k:'al',w:'a',name:'Ahmad',h:{ibu:1,sl:1,sp:1}},{k:'bapa',w:'b'}]}
+];
+const MK=['kasar','sep','jen','hut','was'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st;
+const mkDead=(k,w,o={})=>{st.seq=(st.seq||0)+1;return{id:'d'+st.seq,k,w,name:o.name||'',male:MALE_T.has(k),h:Object.assign({},o.h||{}),open:true}};
+const fresh=p=>{st={male:p.male,mode:'baitulmal',m:Object.assign({kasar:0,sep:0,jen:0,hut:0,was:0},p.m),h:Object.assign({},p.h),note:p.note,dead:[],seq:0};st.dead=(p.dead||[]).map(d=>mkDead(d.k,d.w,d))};
+try{st=JSON.parse(localStorage.getItem('faraid-v2'))}catch(e){st=null}
+if(!st||!st.h||!Array.isArray(st.dead))fresh(PRESETS[0]);
+const save=()=>{try{localStorage.setItem('faraid-v2',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rm=v=>'RM'+(Math.round(v*100)/100).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const deadOf=(k,w)=>st.dead.filter(e=>e.k===k&&(!w||e.w===w));
+const cap=k=>HEIRS.find(x=>x.k===k).max||20;
+const entryLabel=e=>{const same=deadOf(e.k);return LBL[e.k]+(e.name?' ('+e.name+')':same.length>1?' '+(same.indexOf(e)+1):'')};
+const sexOK=(k,male)=>{const h=HEIRS.find(x=>x.k===k);return !h.sex||(h.sex==='m')===male};
+
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}">${p.t}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fresh(PRESETS[+b.dataset.i]);syncInputs();renderAll()});
+
+function counters(scope,hObj,male,isMain){
+ let html='',g='',inMore=false;
+ for(const h of HEIRS){
+  if(!sexOK(h.k,male))continue;
+  if(h.g!==g){if(g)html+='</div>';if(h.more&&!inMore){html+='<details class="more"'+(HEIRS.some(x=>x.more&&(hObj[x.k]||(isMain&&deadOf(x.k).length)))?' open':'')+'><summary>Waris asabah lain (anak saudara, bapa saudara, sepupu)</summary>';inMore=true}
+   html+=`<div class="grp">${h.g}</div><div class="cnts">`;g=h.g}
+  const v=hObj[h.k]||0,d=isMain?deadOf(h.k).length:0,mx=h.max||20;
+  html+=`<div class="cnt${v?' on':''}"><span>${h.l}${d?`<small>+ ${d} telah meninggal</small>`:''}</span><div class="ctl"><button type="button" id="${scope}_dn_${h.k}" data-s="${scope}" data-k="${h.k}" data-d="-1" aria-label="Kurang ${h.l}"${v?'':' disabled'}>−</button><output>${v}</output><button type="button" id="${scope}_up_${h.k}" data-s="${scope}" data-k="${h.k}" data-d="1" aria-label="Tambah ${h.l}"${v+d>=mx?' disabled':''}>+</button></div></div>`}
+ return html+'</div>'+(inMore?'</details>':'')}
+
+const HINT_B={al:'Tidak mewarisi. Jika dia ada anak, masukkan anak-anaknya sebagai cucu (dari anak lelaki) di atas.',
+ ap:'Tidak mewarisi. Anak-anaknya (cucu dari anak perempuan) tidak mewarisi secara faraid. Semak sama ada negeri anda memperuntukkan wasiat wajibah.',
+ bapa:'Tidak mewarisi. Jika datuk (bapa kepada bapa) masih hidup, masukkan datuk.',
+ ibu:'Tidak mewarisi. Jika nenek masih hidup, masukkan nenek.',
+ sl:'Tidak mewarisi. Anak lelakinya boleh dimasukkan sebagai anak saudara lelaki dalam bahagian asabah lain.',
+ slb:'Tidak mewarisi. Anak lelakinya boleh dimasukkan sebagai anak saudara lelaki dalam bahagian asabah lain.'};
+const hintA=k=>'Dia tetap mewarisi kerana masih hidup ketika si mati meninggal dunia. Masukkan warisnya yang masih hidup. Hubungan dikira dari sudut dia'+(['al','ap'].includes(k)?': isteri atau suami si mati ialah ibu atau bapanya, dan anak-anak lain si mati ialah saudaranya.':['suami','isteri'].includes(k)?': anak bersama dengan si mati ialah anaknya juga.':'.');
+
+function deadHTML(){
+ const prev=$('d_k').value;
+ $('d_k').innerHTML=HEIRS.filter(h=>sexOK(h.k,st.male)).map(h=>`<option value="${h.k}"${deadOf(h.k).length>=cap(h.k)?' disabled':''}>${h.l}</option>`).join('');
+ if(prev&&$('d_k').querySelector(`option[value="${prev}"]:not([disabled])`))$('d_k').value=prev;
+ $('deadList').innerHTML=st.dead.map(e=>`<div class="dead">
+  <div class="dh"><b>${esc(entryLabel(e))}</b><button type="button" class="x" id="rm_${e.id}" data-rm="${e.id}" aria-label="Buang ${esc(entryLabel(e))}">×</button></div>
+  <div class="dg"><label for="nm_${e.id}">Nama (pilihan)<input id="nm_${e.id}" data-nm="${e.id}" value="${esc(e.name)}" maxlength="40" autocomplete="off"></label>
+  <label for="w_${e.id}">Meninggal<select id="w_${e.id}" data-w="${e.id}"><option value="b"${e.w==='b'?' selected':''}>Sebelum si mati</option><option value="a"${e.w==='a'?' selected':''}>Selepas si mati</option></select></label></div>
+  ${e.w==='b'?`<p class="small">${HINT_B[e.k]||'Tidak mewarisi kerana meninggal dunia lebih dahulu daripada si mati.'}</p>`:
+  `${e.k==='ssi'?`<div class="seg2" style="margin-top:10px"><button type="button" id="sx_${e.id}_m" data-sx="${e.id}" data-v="m" aria-pressed="${e.male}">Lelaki</button><button type="button" id="sx_${e.id}_f" data-sx="${e.id}" data-v="f" aria-pressed="${!e.male}">Perempuan</button></div>`:''}
+  <p class="small">${hintA(e.k)}</p>
+  <details class="subw" data-open="${e.id}"${e.open?' open':''}><summary>Warisnya yang masih hidup</summary>${counters(e.id,e.h,e.male,false)}</details>`}
+ </div>`).join('')||'<p class="small">Belum ada. Contohnya, tambah anak lelaki yang meninggal selepas si mati sebelum harta dibahagi.</p>'}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-s]');if(!b)return;
+ const s=b.dataset.s,k=b.dataset.k,e=s==='main'?null:st.dead.find(x=>x.id===s),obj=s==='main'?st.h:e&&e.h;if(!obj)return;
+ const used=s==='main'?deadOf(k).length:0;obj[k]=Math.max(0,Math.min(cap(k)-used,(obj[k]||0)+(+b.dataset.d)));if(s==='main')st.note='';renderAll()});
+$('d_add').addEventListener('click',()=>{const k=$('d_k').value,w=$('d_w').value;if(!k||deadOf(k).length>=cap(k))return;
+ if((st.h[k]||0)+deadOf(k).length>=cap(k))st.h[k]--;st.dead.push(mkDead(k,w));st.note='';renderAll()});
+$('deadList').addEventListener('click',ev=>{const r=ev.target.closest('[data-rm]'),x=ev.target.closest('[data-sx]');
+ if(r){st.dead=st.dead.filter(e=>e.id!==r.dataset.rm);renderAll();$('d_add').focus()}
+ else if(x){const e=st.dead.find(d=>d.id===x.dataset.sx);e.male=x.dataset.v==='m';if(e.male)e.h.suami=0;else e.h.isteri=0;renderAll()}});
+$('deadList').addEventListener('change',ev=>{const s=ev.target.closest('[data-w]');if(!s)return;st.dead.find(e=>e.id===s.dataset.w).w=s.value;renderAll()});
+$('deadList').addEventListener('input',ev=>{const n=ev.target.closest('[data-nm]');if(!n)return;st.dead.find(e=>e.id===n.dataset.nm).name=n.value.slice(0,40);renderResults()});
+$('deadList').addEventListener('toggle',ev=>{const d=ev.target.closest&&ev.target.closest('details[data-open]');if(d){const e=st.dead.find(x=>x.id===d.dataset.open);if(e)e.open=d.open;save()}},true);
+$('deadList').addEventListener('focusout',ev=>{if(ev.target.matches('[data-nm]'))renderInputs()});
+$('clear').addEventListener('click',()=>{st.h={};st.dead=[];st.note='';renderAll()});
+$('sex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.male=b.dataset.v==='m';if(st.male)st.h.suami=0;else st.h.isteri=0;st.dead=st.dead.filter(d=>sexOK(d.k,st.male));st.note='';renderAll()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;renderAll()});
+function syncInputs(){for(const k of MK)$('m_'+k).value=st.m[k]||''}
+for(const k of MK)$('m_'+k).addEventListener('input',e=>{st.m[k]=Math.max(0,parseFloat(e.target.value)||0);renderResults()});
+
+function estate(){
+ const m=st.m,after=m.kasar-m.sep-m.jen-m.hut,base=Math.max(0,after),cap3=base/3,was=Math.min(m.was,cap3);
+ const net=Math.max(0,base-was);
+ let h=`<div><span>Harta kasar</span><span class="num">${rm(m.kasar)}</span></div>`;
+ if(m.sep)h+=`<div><span>Tolak harta sepencarian</span><span class="num">− ${rm(m.sep)}</span></div>`;
+ if(m.jen)h+=`<div><span>Tolak kos jenazah</span><span class="num">− ${rm(m.jen)}</span></div>`;
+ if(m.hut)h+=`<div><span>Tolak hutang</span><span class="num">− ${rm(m.hut)}</span></div>`;
+ if(m.was)h+=`<div><span>Tolak wasiat${m.was>cap3?' (had 1/3)':''}</span><span class="num">− ${rm(was)}</span></div>`;
+ h+=`<div class="tot"><span>Harta pusaka bersih</span><span class="num">${rm(net)}</span></div>`;
+ if(after<0)h+='<p class="warn">Hutang dan tolakan melebihi harta kasar. Tiada harta untuk dibahagikan.</p>';
+ if(m.was>cap3)h+=`<p class="warn">Wasiat dihadkan kepada 1/3 baki harta (${rm(cap3)}). Lebihan memerlukan persetujuan waris.</p>`;
+ $('ledger').innerHTML=h;return net}
+
+const disc='<p class="disc">Alat bantu anggaran mengikut mazhab Syafie. Tidak meliputi dzawil arham, kes datuk bersama adik-beradik, khunsa, orang hilang (mafqud) dan anak dalam kandungan. Munasakhat di sini hanya membahagi bahagian yang diwarisi, tanpa harta atau hutang lain milik waris itu. Pembahagian rasmi memerlukan Sijil Faraid daripada Mahkamah Syariah negeri.</p>';
+const flagHTML='<div class="flag" style="margin-top:12px"><b>Kes datuk bersama adik-beradik</b><p style="margin:6px 0 0">Kes ini (al-jadd wal-ikhwah) menggunakan kaedah muqasamah khas dalam mazhab Syafie, dan kalkulator ini tidak mengiranya. Sila rujuk Mahkamah Syariah atau pegawai faraid.</p></div>';
+const asalTxt=r=>(r.aul?r.aul.from+' → '+r.aul.to:r.asal)+(r.N!==r.asal?', tashih '+r.N:'');
+const nm=y=>LBL[y.k]+(y.n>1?' × '+y.n:'');
+
+function renderResults(){
+ const net=estate(),out=$('out');
+ const cnt=Object.assign({},st.h);for(const e of st.dead)if(e.w==='a')cnt[e.k]=(cnt[e.k]||0)+1;
+ const before=st.dead.filter(e=>e.w==='b'),after=st.dead.filter(e=>e.w==='a');
+ const bHTML=before.length?`<h3 class="sub">Meninggal lebih dahulu (tidak mewarisi)</h3><div class="chips">${before.map(e=>`<span class="chip">${esc(entryLabel(e))}</span>`).join('')}</div>`:'';
+ const r=solve(cnt,st.male,st.mode);
+ if(r.flag){out.innerHTML=`<h2>Keputusan</h2>${flagHTML}${bHTML}${disc}`;$('barTxt').textContent='Kes khas: rujuk Mahkamah Syariah';save();return}
+ const rows=r.rows.map((x,i)=>Object.assign(x,{col:x.k==='bm'?'#6b7570':COLORS[i%COLORS.length],u:x.sh.n*r.N/x.sh.d,ac:x.k==='bm'?0:deadOf(x.k,'a').length}));
+ const people=rows.filter(x=>x.k!=='bm').reduce((s,x)=>s+x.n,0);
+ const strip=rows.filter(x=>x.u>0).map(x=>{const p=x.u/r.N*100;return`<div class="sg" style="flex:${x.u} 1 0;background:${x.col}" title="${LBL[x.k]}: ${p.toFixed(1)}%">${p>=11?`<b>${p.toFixed(1)}%</b><span>${LBL[x.k].split(' (')[0]}</span>`:''}</div>`}).join('');
+ const trs=rows.map(x=>`<tr><td><div class="who"><span class="dot" style="background:${x.col}"></span><div><b>${nm(x)}</b><span class="why">${x.why}</span>${x.ac?`<span class="why dd">Termasuk ${x.ac} yang meninggal selepas si mati. Bahagiannya dibahagi di bawah.</span>`:''}</div></div></td><td class="r num" data-l="Bahagian">${x.u}/${r.N}</td><td class="r num" data-l="Seorang">${x.n>1?rm(net*x.u/r.N/x.n):'—'}</td><td class="r num" data-l="Jumlah"><b>${rm(net*x.u/r.N)}</b></td></tr>`).join('');
+ const blk=r.blk.length?`<h3 class="sub">Waris terhalang (mahjub)</h3><div class="chips">${r.blk.map(b=>`<span class="chip">${LBL[b.k]} · oleh ${b.by}</span>`).join('')}</div>`:'';
+ const notes=r.notes.length?`<h3 class="sub">Catatan</h3><ul class="notes">${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:'';
+
+ const fin=[];
+ for(const x of rows){const live=x.n-x.ac;if(live>0&&x.u>0)fin.push({l:LBL[x.k]+(live>1?' × '+live:''),a:net*x.u/r.N*live/x.n})}
+ let mun='';
+ for(const e of after){const row=rows.find(x=>x.k===e.k),amt=row?net*row.u/r.N/row.n:0,lb=esc(entryLabel(e));
+  if(!amt){mun+=`<div class="mcase"><h4>${lb}</h4><p class="small">Tidak mendapat bahagian daripada si mati, jadi tiada harta untuk dibahagi.</p></div>`;continue}
+  const sr=solve(e.h,e.male,st.mode);
+  if(sr.flag){mun+=`<div class="mcase"><h4>${lb}: ${rm(amt)}</h4>${flagHTML}</div>`;fin.push({l:'Bahagian '+entryLabel(e)+' (perlu rujukan)',a:amt});continue}
+  const srows=sr.rows.map(y=>Object.assign(y,{u:y.sh.n*sr.N/y.sh.d}));
+  mun+=`<div class="mcase"><h4>${lb}: ${rm(amt)}</h4><p class="small">Asal masalah ${asalTxt(sr)}</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Warisnya</th><th class="r">Bahagian</th><th class="r">Jumlah</th></tr></thead><tbody>${srows.map(y=>`<tr><td><b>${nm(y)}</b><span class="why">${y.why}</span></td><td class="r num" data-l="Bahagian">${y.u}/${sr.N}</td><td class="r num" data-l="Jumlah"><b>${rm(amt*y.u/sr.N)}</b></td></tr>`).join('')}</tbody></table></div>
+  ${sr.blk.length?`<div class="chips" style="margin-top:8px">${sr.blk.map(b=>`<span class="chip">${LBL[b.k]} · oleh ${b.by}</span>`).join('')}</div>`:''}${sr.notes.length?`<ul class="notes">${sr.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}</div>`;
+  for(const y of srows)if(y.u>0)fin.push({l:y.k==='bm'?'Baitulmal (daripada bahagian '+entryLabel(e)+')':nm(y)+' kepada '+entryLabel(e),a:amt*y.u/sr.N})}
+ const munHTML=after.length?`<h3 class="sub">Munasakhat: waris yang meninggal selepas si mati</h3>${mun}
+  <h3 class="sub">Penerima akhir</h3><div class="tw"><table class="stack"><thead><tr><th>Penerima</th><th class="r">Jumlah</th></tr></thead><tbody>${fin.map(f=>`<tr><td>${esc(f.l)}</td><td class="r num" data-l="Jumlah"><b>${rm(f.a)}</b></td></tr>`).join('')}<tr class="sum"><td><b>Jumlah</b></td><td class="r num" data-l="Jumlah"><b>${rm(fin.reduce((s,f)=>s+f.a,0))}</b></td></tr></tbody></table></div>`:'';
+
+ out.innerHTML=`<h2>Keputusan</h2><div class="big num">${rm(net)}</div>
+ <div class="meta"><span>Asal masalah <b class="num">${r.aul?r.aul.from+' → '+r.aul.to:r.asal}</b></span>${r.N!==r.asal?`<span>Tashih <b class="num">${r.N}</b></span>`:''}<span><b>${people}</b> waris menerima</span>${r.aul?'<span class="badge">Aul</span>':''}${rows.some(x=>x.k==='bm')?'<span class="badge">Baitulmal</span>':''}${after.length?'<span class="badge">Munasakhat</span>':''}</div>
+ <div class="strip" role="img" aria-label="Bahagian setiap waris">${strip}</div>
+ <div class="tw"><table class="stack"><thead><tr><th>Waris</th><th class="r">Bahagian</th><th class="r">Seorang</th><th class="r">Jumlah</th></tr></thead><tbody>${trs}</tbody></table></div>
+ ${blk}${bHTML}${notes}${munHTML}<div class="acts"><button type="button" id="copy">Salin keputusan</button><span class="small" id="copied"></span></div>${disc}`;
+ $('copy').addEventListener('click',()=>{const t=['Kalkulator Faraid','Harta bersih: '+rm(net),'Asal masalah: '+asalTxt(r),'',...rows.map(x=>`${nm(x)}: ${x.u}/${r.N} = ${rm(net*x.u/r.N)}${x.n>1?' ('+rm(net*x.u/r.N/x.n)+' seorang)':''}`)];
+  if(before.length)t.push('','Meninggal lebih dahulu: '+before.map(entryLabel).join(', '));
+  if(after.length)t.push('','Penerima akhir (munasakhat):',...fin.map(f=>`${f.l}: ${rm(f.a)}`));
+  navigator.clipboard.writeText(t.join('\n')).then(()=>{$('copied').textContent='Disalin.'},()=>{$('copied').textContent='Tidak dapat menyalin di sini.'})});
+ $('barTxt').textContent=`${people} waris · asal masalah ${r.N}`;
+ save()}
+
+function renderInputs(){
+ $('sexM').setAttribute('aria-pressed',st.male);$('sexF').setAttribute('aria-pressed',!st.male);
+ $('resB').setAttribute('aria-pressed',st.mode!=='radd');$('resR').setAttribute('aria-pressed',st.mode==='radd');
+ $('presetNote').textContent=st.note||'';
+ $('heirs').innerHTML=counters('main',st.h,st.male,true);deadHTML()}
+function renderAll(){const f=document.activeElement&&document.activeElement.id;renderInputs();renderResults();
+ const el=f&&$(f);if(el&&el!==document.activeElement&&!el.disabled)el.focus({preventScroll:true})}
+
+$('barBtn').addEventListener('click',()=>$('hasil').scrollIntoView({behavior:'smooth'}));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)$('bar').classList.toggle('hide',e.isIntersecting)});io.observe($('hasil'))}
+syncInputs();renderAll();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

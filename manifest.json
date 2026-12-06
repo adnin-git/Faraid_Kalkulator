@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Kalkulator Faraid",
+  "short_name": "Faraid",
+  "description": "Kira pembahagian harta pusaka (faraid) mengikut mazhab Syafie, termasuk aul, radd, Baitulmal dan munasakhat.",
+  "lang": "ms",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b4d3f",
+  "theme_color": "#0b4d3f",
+  "categories": ["education", "utilities", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
