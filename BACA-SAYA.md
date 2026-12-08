@@ -12,6 +12,7 @@ Pakej ini menjadikan Kalkulator Faraid sebuah web app (PWA) yang boleh dipasang 
 | `dasar-privasi.html` | Dasar privasi (wajib untuk Play Store) |
 | `icons/` | Ikon 192px, 512px, maskable 512px, ikon Apple dan favicon |
 | `fonts/` | Fon Reem Kufi dan Plus Jakarta Sans beserta lesennya (SIL OFL) |
+| `lib/` | Pustaka jsPDF untuk menjana laporan PDF tanpa internet, beserta lesennya (MIT) |
 | `.well-known/assetlinks.json` | Templat untuk memautkan app Android dengan laman ini |
 | `.nojekyll` | Fail kosong supaya GitHub Pages menyiarkan folder `.well-known` |
 
