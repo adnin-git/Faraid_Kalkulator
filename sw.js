@@ -1,6 +1,6 @@
 // Service worker Kalkulator Faraid: simpan semua fail supaya app boleh dibuka tanpa internet.
 // Setiap kali anda mengubah mana-mana fail, naikkan nombor versi di bawah (v1 -> v2) supaya telefon pengguna mengambil fail baharu.
-const CACHE = 'faraid-v1';
+const CACHE = 'faraid-v2';
 const FILES = [
   './',
   'index.html',
